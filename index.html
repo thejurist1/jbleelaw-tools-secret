@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영업비밀 · 기술유출 형사 리스크 진단</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --primary-light: #2c5282;
+            --accent: #3182ce;
+            --accent-light: #63b3ed;
+            --success: #38a169;
+            --warning: #dd6b20;
+            --danger: #c53030;
+            --danger-light: #fc8181;
+            --bg-main: #f7fafc;
+            --bg-card: #ffffff;
+            --text-primary: #1a202c;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.7;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .warning-banner {
+            background: linear-gradient(135deg, var(--danger) 0%, #e53e3e 100%);
+            color: white;
+            padding: 1.25rem 2rem;
+            text-align: center;
+        }
+
+        .warning-banner .warning-content {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem 2rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .warning-item {
+            white-space: nowrap;
+        }
+
+        .progress-container {
+            background: white;
+            padding: 1.25rem 2rem;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-inner {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-text {
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .progress-percentage {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--accent-light) 100%);
+            border-radius: 8px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .main-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .step-nav {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .step-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--border);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .step-dot.active {
+            background: var(--accent);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .step-dot.completed {
+            background: var(--success);
+            color: white;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            padding: 1.25rem 1.75rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-header p {
+            opacity: 0.9;
+            font-size: 0.875rem;
+        }
+
+        .section-body {
+            padding: 1.75rem;
+        }
+
+        .question {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .question:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .question-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            padding: 0.75rem 1rem;
+            background: #f0f4f8;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .question-hint.case-hint {
+            border-left-color: var(--warning);
+            background: #fffaf0;
+        }
+
+        .options {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .option {
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .option input {
+            display: none;
+        }
+
+        .option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-main);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .option input:checked + label {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .option label:hover {
+            border-color: var(--accent);
+        }
+
+        .checkbox-group {
+            display: grid;
+            gap: 0.75rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-main);
+            border-radius: 10px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .checkbox-item:hover {
+            border-color: var(--accent-light);
+        }
+
+        .checkbox-item.checked {
+            border-color: var(--accent);
+            background: #ebf8ff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+            pointer-events: none;
+        }
+
+        .checkbox-item .checkbox-label {
+            font-size: 0.9rem;
+            line-height: 1.5;
+            flex: 1;
+        }
+
+        .user-type-cards {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .user-type-card {
+            padding: 1.5rem;
+            background: var(--bg-main);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .user-type-card:hover {
+            border-color: var(--accent);
+        }
+
+        .user-type-card.selected {
+            border-color: var(--accent);
+            background: #ebf8ff;
+        }
+
+        .user-type-card input {
+            display: none;
+        }
+
+        .user-type-card h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .user-type-card p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.875rem 1.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-prev {
+            background: var(--bg-main);
+            color: var(--text-secondary);
+            border: 2px solid var(--border);
+        }
+
+        .btn-prev:hover {
+            background: var(--border);
+        }
+
+        .btn-next {
+            background: var(--accent);
+            color: white;
+            margin-left: auto;
+        }
+
+        .btn-next:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-result {
+            background: var(--success);
+            color: white;
+            margin-left: auto;
+        }
+
+        .btn-result:hover {
+            background: #2f855a;
+        }
+
+        .info-box {
+            padding: 1.25rem;
+            background: #ebf8ff;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            border: 1px solid #bee3f8;
+        }
+
+        .info-box.warning {
+            background: #fffaf0;
+            border-color: #fbd38d;
+        }
+
+        .info-box.danger {
+            background: #fff5f5;
+            border-color: #feb2b2;
+        }
+
+        .info-box h4 {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Results */
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-header {
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .result-header.high-risk {
+            background: linear-gradient(135deg, #c53030 0%, #e53e3e 100%);
+            color: white;
+        }
+
+        .result-header.medium-risk {
+            background: linear-gradient(135deg, #c05621 0%, #dd6b20 100%);
+            color: white;
+        }
+
+        .result-header.low-risk {
+            background: linear-gradient(135deg, #276749 0%, #38a169 100%);
+            color: white;
+        }
+
+        .result-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .result-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-body {
+            padding: 1.75rem;
+        }
+
+        .result-section {
+            margin-bottom: 1.75rem;
+        }
+
+        .result-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-section h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .result-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background: var(--bg-main);
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .result-item.danger {
+            border-left-color: var(--danger);
+        }
+
+        .result-item.warning {
+            border-left-color: var(--warning);
+        }
+
+        .result-item.success {
+            border-left-color: var(--success);
+        }
+
+        .result-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .badge-danger {
+            background: #fed7d7;
+            color: #c53030;
+        }
+
+        .badge-warning {
+            background: #feebc8;
+            color: #c05621;
+        }
+
+        .badge-success {
+            background: #c6f6d5;
+            color: #276749;
+        }
+
+        .badge-info {
+            background: #bee3f8;
+            color: #2c5282;
+        }
+
+        .result-content h4 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 0.95rem;
+        }
+
+        .result-content p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .result-content .law-ref {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .penalty-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-size: 0.875rem;
+        }
+
+        .penalty-table th,
+        .penalty-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .penalty-table th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+
+        .penalty-table tr:nth-child(even) {
+            background: var(--bg-main);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 0.875rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .btn-action:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-consult {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .btn-consult:hover {
+            background: #9b2c2c;
+            border-color: #9b2c2c;
+            color: white;
+        }
+
+        .btn-restart {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .btn-restart:hover {
+            background: var(--primary-light);
+            border-color: var(--primary-light);
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        .disclaimer {
+            background: #fff5f5;
+            border: 1px solid #feb2b2;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .warning-banner .warning-content {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .section-body {
+                padding: 1.25rem;
+            }
+
+            .options {
+                flex-direction: column;
+            }
+
+            .option {
+                min-width: 100%;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .btn-next, .btn-result {
+                margin-left: 0;
+            }
+
+            .penalty-table {
+                font-size: 0.8rem;
+            }
+
+            .penalty-table th,
+            .penalty-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        @media print {
+            .progress-container, .step-nav, .nav-buttons, .action-buttons {
+                display: none !important;
+            }
+
+            .section {
+                display: block !important;
+            }
+
+            .result-card {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>영업비밀 · 기술유출 형사 리스크 진단</h1>
+            <p class="subtitle">2024년 대폭 강화된 처벌 규정, 우리 회사는 안전한가요?</p>
+        </div>
+    </header>
+
+    <div class="warning-banner">
+        <div class="warning-content">
+            <span class="warning-item">법인 벌금 최대 45억원</span>
+            <span class="warning-item">개인 징역 최대 15년</span>
+            <span class="warning-item">손해배상 5배</span>
+            <span class="warning-item">공소시효 10년</span>
+            <span class="warning-item">초범도 실형 가능</span>
+        </div>
+    </div>
+
+    <div class="progress-container">
+        <div class="progress-inner">
+            <div class="progress-header">
+                <span class="progress-text">진행률</span>
+                <span class="progress-percentage" id="progressPercent">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <nav class="step-nav">
+            <div class="step-dot active" data-step="1">1</div>
+            <div class="step-dot" data-step="2">2</div>
+            <div class="step-dot" data-step="3">3</div>
+            <div class="step-dot" data-step="4">4</div>
+            <div class="step-dot" data-step="5">R</div>
+        </nav>
+
+        <!-- Step 1: 이용자 유형 선택 -->
+        <section class="section active" id="step1">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Step 1. 진단 유형 선택</h2>
+                    <p>어떤 상황에서 진단을 받고자 하십니까?</p>
+                </div>
+                <div class="section-body">
+                    <div class="info-box">
+                        <h4>2024년 법령 개정으로 크게 강화된 처벌</h4>
+                        <p>부정경쟁방지법 개정(2024.8.21 시행)으로 법인 벌금이 행위자의 3배까지 부과 가능해졌고, 공소시효도 5년에서 10년으로 연장되었습니다. 산업기술보호법 개정(2025.7.22 시행 예정)으로 국가핵심기술 해외유출 벌금은 65억원으로 상향됩니다.</p>
+                    </div>
+
+                    <div class="user-type-cards">
+                        <label class="user-type-card" data-type="victim">
+                            <input type="radio" name="userType" value="victim">
+                            <h3>우리 회사의 영업비밀이 유출된 것 같습니다</h3>
+                            <p>퇴직자의 경쟁사 이직, 협력업체를 통한 유출, 내부 직원의 무단 반출 등 영업비밀 침해가 의심되는 상황입니다.</p>
+                        </label>
+                        <label class="user-type-card" data-type="risk">
+                            <input type="radio" name="userType" value="risk">
+                            <h3>경력직 채용으로 인한 리스크가 걱정됩니다</h3>
+                            <p>경쟁사 출신 경력직 채용, 협력업체와의 공동 프로젝트 등으로 인해 의도치 않게 타사 영업비밀을 침해할 위험이 있습니다.</p>
+                        </label>
+                        <label class="user-type-card" data-type="prevention">
+                            <input type="radio" name="userType" value="prevention">
+                            <h3>전반적인 영업비밀 관리체계를 점검하고 싶습니다</h3>
+                            <p>현재 우리 회사의 영업비밀 관리 수준을 진단하고, 잠재적 리스크를 사전에 파악하고자 합니다.</p>
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-next" onclick="nextStep(2)">다음 단계</button>
+            </div>
+        </section>
+
+        <!-- Step 2: 영업비밀 해당성 진단 -->
+        <section class="section" id="step2">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Step 2. 영업비밀 해당성 진단</h2>
+                    <p>해당 정보가 법적으로 보호받을 수 있는 영업비밀인지 확인합니다</p>
+                </div>
+                <div class="section-body">
+                    <div class="info-box">
+                        <h4>영업비밀의 3가지 요건</h4>
+                        <p>영업비밀로 보호받기 위해서는 비공지성, 경제적 유용성, 비밀관리성 3가지 요건을 모두 충족해야 합니다. 특히 비밀관리성은 기업이 직접 통제할 수 있는 영역으로, 유·무죄 판단의 핵심 쟁점입니다.</p>
+                    </div>
+
+                    <!-- 비공지성 -->
+                    <div class="question">
+                        <p class="question-text">Q1. 해당 정보가 공개된 논문, 특허, 기술문헌에 포함되어 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_public1" id="q_public1_yes" value="yes">
+                                <label for="q_public1_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_public1" id="q_public1_no" value="no">
+                                <label for="q_public1_no">아니오</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_public1" id="q_public1_unknown" value="unknown">
+                                <label for="q_public1_unknown">모름</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q2. 해당 정보가 업계에서 일반적으로 알려진 내용입니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_public2" id="q_public2_yes" value="yes">
+                                <label for="q_public2_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_public2" id="q_public2_no" value="no">
+                                <label for="q_public2_no">아니오</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_public2" id="q_public2_unknown" value="unknown">
+                                <label for="q_public2_unknown">모름</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q3. 시판 제품을 분해·분석(역설계)하면 쉽게 알 수 있는 정보입니까?</p>
+                        <div class="question-hint case-hint">대법원은 역설계에 고도의 전문적 지식이나 상당한 비용·시간이 필요한 경우에만 비공지성을 인정합니다.</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_reverse" id="q_reverse_yes" value="yes">
+                                <label for="q_reverse_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_reverse" id="q_reverse_no" value="no">
+                                <label for="q_reverse_no">아니오</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_reverse" id="q_reverse_unknown" value="unknown">
+                                <label for="q_reverse_unknown">모름</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 경제적 유용성 -->
+                    <div class="question">
+                        <p class="question-text">Q4. 해당 정보 개발에 상당한 비용이나 시간이 투입되었습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_cost" id="q_cost_yes" value="yes">
+                                <label for="q_cost_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_cost" id="q_cost_no" value="no">
+                                <label for="q_cost_no">아니오</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_cost" id="q_cost_unknown" value="unknown">
+                                <label for="q_cost_unknown">모름</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q5. 경쟁사가 이 정보를 취득하면 개발 시간이나 비용을 절약할 수 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_value" id="q_value_yes" value="yes">
+                                <label for="q_value_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_value" id="q_value_no" value="no">
+                                <label for="q_value_no">아니오</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_value" id="q_value_unknown" value="unknown">
+                                <label for="q_value_unknown">모름</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 비밀관리성 -->
+                    <div class="question">
+                        <p class="question-text">Q6. 해당 정보가 담긴 문서(전자파일 포함)에 '영업비밀', '대외비', 'Confidential' 등의 표시가 되어 있습니까?</p>
+                        <div class="question-hint">비밀표시는 비밀관리성 인정의 가장 기본적이고 중요한 요소입니다.</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_mark" id="q_mark_yes" value="yes">
+                                <label for="q_mark_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_mark" id="q_mark_partial" value="partial">
+                                <label for="q_mark_partial">일부만</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_mark" id="q_mark_no" value="no">
+                                <label for="q_mark_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q7. 해당 정보에 접근할 수 있는 인원이 제한되어 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_access" id="q_access_strict" value="strict">
+                                <label for="q_access_strict">특정 인원만</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_access" id="q_access_dept" value="dept">
+                                <label for="q_access_dept">부서 단위</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_access" id="q_access_none" value="none">
+                                <label for="q_access_none">제한 없음</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q8. 해당 정보를 구체적으로 특정한 비밀유지서약서를 직원들에게 받았습니까?</p>
+                        <div class="question-hint case-hint">대법원은 포괄적·추상적 서약서만으로는 비밀관리성이 불충분하다고 판시합니다.</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_nda" id="q_nda_specific" value="specific">
+                                <label for="q_nda_specific">정보 특정 서약</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_nda" id="q_nda_general" value="general">
+                                <label for="q_nda_general">포괄적 서약만</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_nda" id="q_nda_none" value="none">
+                                <label for="q_nda_none">없음</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q9. 암호화, 접근통제 시스템, DLP 등 기술적 보호조치가 적용되어 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_tech" id="q_tech_yes" value="yes">
+                                <label for="q_tech_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_tech" id="q_tech_partial" value="partial">
+                                <label for="q_tech_partial">일부만</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_tech" id="q_tech_no" value="no">
+                                <label for="q_tech_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-prev" onclick="prevStep(1)">이전</button>
+                <button class="btn btn-next" onclick="nextStep(3)">다음 단계</button>
+            </div>
+        </section>
+
+        <!-- Step 3: 리스크 유형별 진단 -->
+        <section class="section" id="step3">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Step 3. 리스크 유형별 진단</h2>
+                    <p>선택하신 상황에 맞는 추가 질문입니다</p>
+                </div>
+                <div class="section-body">
+                    <!-- 피해자용 질문 -->
+                    <div id="victimQuestions" style="display:none;">
+                        <div class="info-box danger">
+                            <h4>유출 의심 상황 진단</h4>
+                            <p>대법원 2023도10280 판결에 따르면, 영업비밀을 회사 밖으로 '반출'하기만 해도 유출 범죄가 성립합니다. 제3자에게 전달하지 않았더라도 처벌 대상입니다.</p>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q10. 유출이 의심되는 경위는 무엇입니까? (복수 선택 가능)</p>
+                            <div class="checkbox-group">
+                                <div class="checkbox-item" data-value="retire_compete">
+                                    <input type="checkbox" name="leak_type" value="retire_compete">
+                                    <span class="checkbox-label">퇴직자가 경쟁사로 이직함</span>
+                                </div>
+                                <div class="checkbox-item" data-value="retire_startup">
+                                    <input type="checkbox" name="leak_type" value="retire_startup">
+                                    <span class="checkbox-label">퇴직자가 유사 업종 창업함</span>
+                                </div>
+                                <div class="checkbox-item" data-value="partner">
+                                    <input type="checkbox" name="leak_type" value="partner">
+                                    <span class="checkbox-label">협력업체를 통해 유출된 것 같음</span>
+                                </div>
+                                <div class="checkbox-item" data-value="internal">
+                                    <input type="checkbox" name="leak_type" value="internal">
+                                    <span class="checkbox-label">내부 직원의 무단 반출 의심</span>
+                                </div>
+                                <div class="checkbox-item" data-value="hacking">
+                                    <input type="checkbox" name="leak_type" value="hacking">
+                                    <span class="checkbox-label">해킹 등 외부 침입</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q11. 유출 증거를 확보하고 계십니까?</p>
+                            <div class="question-hint">디지털 포렌식을 통한 증거 확보가 형사고소의 핵심입니다. 영업비밀보호센터에서 중소기업 대상 포렌식 지원을 제공합니다.</div>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_evidence" id="q_evidence_forensic" value="forensic">
+                                    <label for="q_evidence_forensic">포렌식 완료</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_evidence" id="q_evidence_partial" value="partial">
+                                    <label for="q_evidence_partial">일부 확보</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_evidence" id="q_evidence_none" value="none">
+                                    <label for="q_evidence_none">없음</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q12. 유출된 정보가 국가핵심기술에 해당합니까?</p>
+                            <div class="question-hint">반도체, 배터리, 디스플레이, 자동차 등 산업기술보호법상 국가핵심기술은 가중처벌 대상입니다.</div>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_core_tech" id="q_core_tech_yes" value="yes">
+                                    <label for="q_core_tech_yes">예</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_core_tech" id="q_core_tech_no" value="no">
+                                    <label for="q_core_tech_no">아니오</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_core_tech" id="q_core_tech_unknown" value="unknown">
+                                    <label for="q_core_tech_unknown">모름</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q13. 유출 대상이 해외(특히 중국) 기업입니까?</p>
+                            <div class="question-hint case-hint">삼성전자 D램 유출 사건(2024)에서 중국 유출에 대해 징역 7년이 선고되었습니다. 해외 유출은 최대 징역 15년입니다.</div>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_overseas" id="q_overseas_yes" value="yes">
+                                    <label for="q_overseas_yes">예</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_overseas" id="q_overseas_no" value="no">
+                                    <label for="q_overseas_no">아니오</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_overseas" id="q_overseas_unknown" value="unknown">
+                                    <label for="q_overseas_unknown">모름</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 가해자 리스크용 질문 -->
+                    <div id="riskQuestions" style="display:none;">
+                        <div class="info-box warning">
+                            <h4>채용 기업도 처벌 대상</h4>
+                            <p>양벌규정에 따라 채용 기업은 종업원의 침해행위에 대해 처벌받을 수 있습니다. 2024년 개정으로 법인 벌금이 행위자의 3배(최대 45억원)까지 가능해졌습니다.</p>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q10. 최근 경쟁사 출신 경력직을 채용하셨습니까?</p>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_hire_compete" id="q_hire_compete_yes" value="yes">
+                                    <label for="q_hire_compete_yes">예</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_hire_compete" id="q_hire_compete_no" value="no">
+                                    <label for="q_hire_compete_no">아니오</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q11. 채용 시 "영업비밀 미반입 확인서"를 받으셨습니까?</p>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_confirm" id="q_confirm_yes" value="yes">
+                                    <label for="q_confirm_yes">예</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_confirm" id="q_confirm_no" value="no">
+                                    <label for="q_confirm_no">아니오</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q12. 신규 채용자가 전 직장 자료를 참고하여 업무를 수행하고 있습니까?</p>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_use_prev" id="q_use_prev_yes" value="yes">
+                                    <label for="q_use_prev_yes">예</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_use_prev" id="q_use_prev_no" value="no">
+                                    <label for="q_use_prev_no">아니오</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_use_prev" id="q_use_prev_unknown" value="unknown">
+                                    <label for="q_use_prev_unknown">모름</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q13. 전 직장 자료 반입 사실을 알게 된 경우 어떻게 조치하셨습니까?</p>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_action" id="q_action_dispose" value="dispose">
+                                    <label for="q_action_dispose">즉시 폐기</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_action" id="q_action_partial" value="partial">
+                                    <label for="q_action_partial">일부 사용 후 폐기</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_action" id="q_action_none" value="none">
+                                    <label for="q_action_none">별도 조치 없음</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_action" id="q_action_na" value="na">
+                                    <label for="q_action_na">해당 없음</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text">Q14. 협력업체와 NDA(비밀유지계약)를 체결하셨습니까?</p>
+                            <div class="question-hint case-hint">톱텍-삼성디스플레이 사건에서 NDA의 존재가 유죄 판결의 핵심 증거가 되었습니다.</div>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_partner_nda" id="q_partner_nda_specific" value="specific">
+                                    <label for="q_partner_nda_specific">구체적 NDA</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_partner_nda" id="q_partner_nda_general" value="general">
+                                    <label for="q_partner_nda_general">포괄적 NDA</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_partner_nda" id="q_partner_nda_none" value="none">
+                                    <label for="q_partner_nda_none">없음</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 예방용 공통 질문 (피해자/가해자도 표시) -->
+                    <div id="commonQuestions">
+                        <div class="question">
+                            <p class="question-text" id="q_usb_label">Q14. USB 등 외부 저장매체 사용이 통제되고 있습니까?</p>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_usb" id="q_usb_block" value="block">
+                                    <label for="q_usb_block">완전 차단</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_usb" id="q_usb_approve" value="approve">
+                                    <label for="q_usb_approve">승인 후 사용</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_usb" id="q_usb_none" value="none">
+                                    <label for="q_usb_none">통제 없음</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="question">
+                            <p class="question-text" id="q_email_label">Q15. 개인 이메일, 클라우드로의 파일 전송이 차단되어 있습니까?</p>
+                            <div class="options">
+                                <div class="option">
+                                    <input type="radio" name="q_email" id="q_email_yes" value="yes">
+                                    <label for="q_email_yes">예</label>
+                                </div>
+                                <div class="option">
+                                    <input type="radio" name="q_email" id="q_email_no" value="no">
+                                    <label for="q_email_no">아니오</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-prev" onclick="prevStep(2)">이전</button>
+                <button class="btn btn-next" onclick="nextStep(4)">다음 단계</button>
+            </div>
+        </section>
+
+        <!-- Step 4: 관리체계 진단 -->
+        <section class="section" id="step4">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Step 4. 관리체계 진단</h2>
+                    <p>영업비밀 관리체계의 적정성을 종합 평가합니다</p>
+                </div>
+                <div class="section-body">
+                    <div class="info-box">
+                        <h4>관리체계 4대 요소</h4>
+                        <p>영업비밀 관리체계는 물리적 관리, 기술적 관리, 인적 관리, 법적 관리의 4가지 측면에서 종합적으로 갖추어야 합니다. 어느 한 영역이라도 미흡하면 비밀관리성이 부정될 수 있습니다.</p>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q16. 대량 다운로드 시 알림이 발생합니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_download_alert" id="q_download_alert_yes" value="yes">
+                                <label for="q_download_alert_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_download_alert" id="q_download_alert_no" value="no">
+                                <label for="q_download_alert_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q17. 접근 로그가 기록·보존되고 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_log" id="q_log_yes" value="yes">
+                                <label for="q_log_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_log" id="q_log_no" value="no">
+                                <label for="q_log_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q18. 정기적인 보안 교육을 실시하고 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_education" id="q_education_regular" value="regular">
+                                <label for="q_education_regular">연 1회 이상</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_education" id="q_education_irregular" value="irregular">
+                                <label for="q_education_irregular">비정기적</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_education" id="q_education_none" value="none">
+                                <label for="q_education_none">없음</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q19. 퇴직 시 영업비밀 자료 반납 확인 절차가 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_return" id="q_return_yes" value="yes">
+                                <label for="q_return_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_return" id="q_return_no" value="no">
+                                <label for="q_return_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q20. 퇴직 예정자에 대한 접근 로그 집중 모니터링을 실시합니까?</p>
+                        <div class="question-hint">퇴직 전후가 영업비밀 유출의 가장 빈번한 시점입니다.</div>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_retire_monitor" id="q_retire_monitor_yes" value="yes">
+                                <label for="q_retire_monitor_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_retire_monitor" id="q_retire_monitor_no" value="no">
+                                <label for="q_retire_monitor_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q21. 취업규칙에 영업비밀 보호 의무가 명시되어 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_rule" id="q_rule_yes" value="yes">
+                                <label for="q_rule_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_rule" id="q_rule_no" value="no">
+                                <label for="q_rule_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <p class="question-text">Q22. 경업금지 약정을 체결하고 있습니까?</p>
+                        <div class="options">
+                            <div class="option">
+                                <input type="radio" name="q_noncompete" id="q_noncompete_yes" value="yes">
+                                <label for="q_noncompete_yes">예</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_noncompete" id="q_noncompete_partial" value="partial">
+                                <label for="q_noncompete_partial">일부 직원만</label>
+                            </div>
+                            <div class="option">
+                                <input type="radio" name="q_noncompete" id="q_noncompete_no" value="no">
+                                <label for="q_noncompete_no">아니오</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="nav-buttons">
+                <button class="btn btn-prev" onclick="prevStep(3)">이전</button>
+                <button class="btn btn-result" onclick="showResults()">결과 확인</button>
+            </div>
+        </section>
+
+        <!-- Results -->
+        <section class="section" id="results">
+            <div class="result-card">
+                <div class="result-header" id="resultHeader">
+                    <div class="result-icon" id="resultIcon">!</div>
+                    <h2 class="result-title" id="resultTitle">진단 결과</h2>
+                    <p id="resultSubtitle"></p>
+                </div>
+                <div class="result-body" id="resultBody"></div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-action" onclick="window.print()">인쇄하기</button>
+                <button class="btn-action btn-restart" onclick="restartCheck()">다시 진단하기</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>본 진단 도구는 「부정경쟁방지 및 영업비밀보호에 관한 법률」 및 「산업기술의 유출방지 및 보호에 관한 법률」을 기반으로 제작되었습니다.</p>
+        <p style="margin-top: 0.5rem;">2024년 8월 부정경쟁방지법 개정, 2024년 7월 양형기준 개정, 2025년 7월 산업기술보호법 개정 반영</p>
+        <div class="disclaimer">
+            본 진단 결과는 일반적인 정보 제공 목적이며, 구체적인 법률 자문이 아닙니다. 정확한 리스크 평가와 대응 전략 수립을 위해서는 이정봉 변호사와 상담하시기 바랍니다.
+        </div>
+    </footer>
+
+    <script>
+        let currentStep = 1;
+        let userType = '';
+
+        // 이용자 유형 카드 선택
+        document.querySelectorAll('.user-type-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.user-type-card').forEach(c => c.classList.remove('selected'));
+                this.classList.add('selected');
+                this.querySelector('input').checked = true;
+                userType = this.querySelector('input').value;
+                updateProgress();
+            });
+        });
+
+        // 체크박스 아이템 클릭
+        document.querySelectorAll('.checkbox-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (e.target.type === 'checkbox') return;
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                this.classList.toggle('checked', checkbox.checked);
+                updateProgress();
+            });
+        });
+
+        document.querySelectorAll('.checkbox-item input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                this.closest('.checkbox-item').classList.toggle('checked', this.checked);
+                updateProgress();
+            });
+        });
+
+        // 라디오 버튼 이벤트
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', updateProgress);
+        });
+
+        function updateProgress() {
+            const totalQuestions = 22;
+            const answered = document.querySelectorAll('input:checked').length;
+            const progress = Math.min(Math.round((answered / totalQuestions) * 100), 100);
+            
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressPercent').textContent = progress + '%';
+        }
+
+        function updateStep3Questions() {
+            const victimQ = document.getElementById('victimQuestions');
+            const riskQ = document.getElementById('riskQuestions');
+            const commonQ = document.getElementById('commonQuestions');
+            
+            victimQ.style.display = 'none';
+            riskQ.style.display = 'none';
+            
+            if (userType === 'victim') {
+                victimQ.style.display = 'block';
+                document.getElementById('q_usb_label').textContent = 'Q14. USB 등 외부 저장매체 사용이 통제되고 있습니까?';
+                document.getElementById('q_email_label').textContent = 'Q15. 개인 이메일, 클라우드로의 파일 전송이 차단되어 있습니까?';
+            } else if (userType === 'risk') {
+                riskQ.style.display = 'block';
+                document.getElementById('q_usb_label').textContent = 'Q15. USB 등 외부 저장매체 사용이 통제되고 있습니까?';
+                document.getElementById('q_email_label').textContent = 'Q16. 개인 이메일, 클라우드로의 파일 전송이 차단되어 있습니까?';
+            } else {
+                document.getElementById('q_usb_label').textContent = 'Q10. USB 등 외부 저장매체 사용이 통제되고 있습니까?';
+                document.getElementById('q_email_label').textContent = 'Q11. 개인 이메일, 클라우드로의 파일 전송이 차단되어 있습니까?';
+            }
+        }
+
+        function nextStep(step) {
+            if (step === 3) {
+                updateStep3Questions();
+            }
+            
+            document.getElementById('step' + currentStep).classList.remove('active');
+            document.getElementById('step' + step).classList.add('active');
+            
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                const dotStep = parseInt(dot.dataset.step);
+                if (dotStep < step) {
+                    dot.classList.add('completed');
+                    dot.classList.remove('active');
+                } else if (dotStep === step) {
+                    dot.classList.add('active');
+                    dot.classList.remove('completed');
+                } else {
+                    dot.classList.remove('active', 'completed');
+                }
+            });
+            
+            currentStep = step;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prevStep(step) {
+            nextStep(step);
+        }
+
+        document.querySelectorAll('.step-dot').forEach(dot => {
+            dot.addEventListener('click', () => {
+                const step = dot.dataset.step;
+                if (step === '5') {
+                    showResults();
+                } else {
+                    nextStep(parseInt(step));
+                }
+            });
+        });
+
+        function showResults() {
+            // 데이터 수집
+            const getVal = (name) => document.querySelector(`input[name="${name}"]:checked`)?.value || '';
+            
+            // 비공지성 평가
+            const public1 = getVal('q_public1');
+            const public2 = getVal('q_public2');
+            const reverse = getVal('q_reverse');
+            const nonPublicRisk = (public1 === 'yes' || public2 === 'yes' || reverse === 'yes');
+            
+            // 경제적 유용성 평가
+            const cost = getVal('q_cost');
+            const value = getVal('q_value');
+            const economicOk = (cost === 'yes' || value === 'yes');
+            
+            // 비밀관리성 평가 (핵심)
+            const mark = getVal('q_mark');
+            const access = getVal('q_access');
+            const nda = getVal('q_nda');
+            const tech = getVal('q_tech');
+            
+            let secretMgmtScore = 0;
+            if (mark === 'yes') secretMgmtScore += 2;
+            else if (mark === 'partial') secretMgmtScore += 1;
+            
+            if (access === 'strict') secretMgmtScore += 2;
+            else if (access === 'dept') secretMgmtScore += 1;
+            
+            if (nda === 'specific') secretMgmtScore += 2;
+            else if (nda === 'general') secretMgmtScore += 1;
+            
+            if (tech === 'yes') secretMgmtScore += 2;
+            else if (tech === 'partial') secretMgmtScore += 1;
+            
+            const secretMgmtOk = secretMgmtScore >= 5;
+            const secretMgmtWeak = secretMgmtScore < 3;
+            
+            // 관리체계 평가
+            const usb = getVal('q_usb');
+            const email = getVal('q_email');
+            const downloadAlert = getVal('q_download_alert');
+            const log = getVal('q_log');
+            const education = getVal('q_education');
+            const returnProc = getVal('q_return');
+            const retireMonitor = getVal('q_retire_monitor');
+            const rule = getVal('q_rule');
+            
+            let mgmtScore = 0;
+            if (usb === 'block') mgmtScore += 2;
+            else if (usb === 'approve') mgmtScore += 1;
+            if (email === 'yes') mgmtScore += 1;
+            if (downloadAlert === 'yes') mgmtScore += 1;
+            if (log === 'yes') mgmtScore += 1;
+            if (education === 'regular') mgmtScore += 1;
+            if (returnProc === 'yes') mgmtScore += 1;
+            if (retireMonitor === 'yes') mgmtScore += 1;
+            if (rule === 'yes') mgmtScore += 1;
+            
+            // 피해자용 추가 평가
+            const coreTech = getVal('q_core_tech');
+            const overseas = getVal('q_overseas');
+            const evidence = getVal('q_evidence');
+            
+            // 가해자용 추가 평가
+            const hireCompete = getVal('q_hire_compete');
+            const confirm = getVal('q_confirm');
+            const usePrev = getVal('q_use_prev');
+            const action = getVal('q_action');
+            
+            // 리스크 수준 판정
+            let riskLevel = 'low';
+            let riskReasons = [];
+            
+            if (userType === 'victim') {
+                if (coreTech === 'yes' && overseas === 'yes') {
+                    riskLevel = 'high';
+                    riskReasons.push('국가핵심기술 해외유출 의심');
+                } else if (overseas === 'yes' || coreTech === 'yes') {
+                    riskLevel = 'high';
+                    riskReasons.push(overseas === 'yes' ? '해외 유출 의심' : '국가핵심기술 유출 의심');
+                } else if (evidence === 'none') {
+                    riskLevel = 'medium';
+                    riskReasons.push('증거 확보 미흡');
+                }
+                
+                if (secretMgmtWeak) {
+                    if (riskLevel !== 'high') riskLevel = 'medium';
+                    riskReasons.push('비밀관리성 입증 어려움 예상');
+                }
+            } else if (userType === 'risk') {
+                if (usePrev === 'yes' && action === 'none') {
+                    riskLevel = 'high';
+                    riskReasons.push('양벌규정 적용 고위험');
+                } else if (hireCompete === 'yes' && confirm === 'no') {
+                    riskLevel = 'medium';
+                    riskReasons.push('미반입 확인서 미징구');
+                }
+            } else {
+                if (secretMgmtWeak) {
+                    riskLevel = 'high';
+                    riskReasons.push('비밀관리성 심각 미흡');
+                } else if (mgmtScore < 5) {
+                    riskLevel = 'medium';
+                    riskReasons.push('관리체계 보완 필요');
+                }
+            }
+            
+            if (mark === 'no') {
+                if (riskLevel === 'low') riskLevel = 'medium';
+                riskReasons.push('비밀표시 미비');
+            }
+            
+            if (nonPublicRisk && userType === 'victim') {
+                riskReasons.push('비공지성 입증 어려움 예상');
+            }
+
+            // 결과 화면 구성
+            const resultHeader = document.getElementById('resultHeader');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultSubtitle = document.getElementById('resultSubtitle');
+
+            if (riskLevel === 'high') {
+                resultHeader.className = 'result-header high-risk';
+                resultIcon.textContent = '!';
+                resultTitle.textContent = '고위험';
+                resultSubtitle.textContent = '즉각적인 전문가 상담이 필요합니다';
+            } else if (riskLevel === 'medium') {
+                resultHeader.className = 'result-header medium-risk';
+                resultIcon.textContent = '!';
+                resultTitle.textContent = '중위험';
+                resultSubtitle.textContent = '6개월 내 보완 조치가 필요합니다';
+            } else {
+                resultHeader.className = 'result-header low-risk';
+                resultIcon.textContent = 'O';
+                resultTitle.textContent = '저위험';
+                resultSubtitle.textContent = '현 관리체계를 유지하시기 바랍니다';
+            }
+
+            let resultHTML = '';
+
+            // 진단 유형
+            const typeNames = {
+                'victim': '영업비밀 유출 피해 의심',
+                'risk': '경력직 채용 리스크 점검',
+                'prevention': '관리체계 종합 점검'
+            };
+            
+            resultHTML += `
+                <div class="result-section">
+                    <h3>진단 유형</h3>
+                    <div class="result-item">
+                        <div class="result-content">
+                            <h4>${typeNames[userType] || '종합 점검'}</h4>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 영업비밀 해당성 평가
+            resultHTML += `
+                <div class="result-section">
+                    <h3>영업비밀 해당성 평가</h3>
+                    <div class="result-item ${nonPublicRisk ? 'warning' : 'success'}">
+                        <span class="result-badge ${nonPublicRisk ? 'badge-warning' : 'badge-success'}">${nonPublicRisk ? '주의' : '충족'}</span>
+                        <div class="result-content">
+                            <h4>비공지성</h4>
+                            <p>${nonPublicRisk ? '공개 정보 포함 가능성이 있어 비공지성 입증에 어려움이 예상됩니다.' : '비공지성 요건 충족 가능성이 높습니다.'}</p>
+                        </div>
+                    </div>
+                    <div class="result-item ${economicOk ? 'success' : 'warning'}">
+                        <span class="result-badge ${economicOk ? 'badge-success' : 'badge-warning'}">${economicOk ? '충족' : '주의'}</span>
+                        <div class="result-content">
+                            <h4>경제적 유용성</h4>
+                            <p>${economicOk ? '개발 비용 투입 또는 경쟁사 이익 관련 경제적 가치가 인정됩니다.' : '경제적 유용성 입증을 위한 추가 자료가 필요할 수 있습니다.'}</p>
+                        </div>
+                    </div>
+                    <div class="result-item ${secretMgmtOk ? 'success' : (secretMgmtWeak ? 'danger' : 'warning')}">
+                        <span class="result-badge ${secretMgmtOk ? 'badge-success' : (secretMgmtWeak ? 'badge-danger' : 'badge-warning')}">${secretMgmtOk ? '양호' : (secretMgmtWeak ? '미흡' : '보완 필요')}</span>
+                        <div class="result-content">
+                            <h4>비밀관리성</h4>
+                            <p>${secretMgmtOk ? '비밀관리 조치가 적절히 이루어지고 있습니다.' : (secretMgmtWeak ? '비밀표시, 접근제한, 서약서 등 핵심 관리조치가 미흡합니다. 법적 보호를 받기 어려울 수 있습니다.' : '일부 관리조치 보완이 필요합니다.')}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 주요 리스크 요인
+            if (riskReasons.length > 0) {
+                resultHTML += `
+                    <div class="result-section">
+                        <h3>주요 리스크 요인</h3>
+                        ${riskReasons.map(reason => `
+                            <div class="result-item danger">
+                                <span class="result-badge badge-danger">리스크</span>
+                                <div class="result-content">
+                                    <p>${reason}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            // 예상 법정형 (피해자 또는 가해자인 경우)
+            if (userType === 'victim' || userType === 'risk') {
+                resultHTML += `
+                    <div class="result-section">
+                        <h3>관련 법정형</h3>
+                        <table class="penalty-table">
+                            <thead>
+                                <tr>
+                                    <th>유형</th>
+                                    <th>적용 법률</th>
+                                    <th>법정형</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>국내 영업비밀 침해</td>
+                                    <td>부정경쟁방지법 제18조 제2항</td>
+                                    <td>징역 10년/벌금 5억원</td>
+                                </tr>
+                                <tr>
+                                    <td>해외 유출</td>
+                                    <td>부정경쟁방지법 제18조 제1항</td>
+                                    <td>징역 15년/벌금 15억원</td>
+                                </tr>
+                                ${(coreTech === 'yes' || userType === 'risk') ? `
+                                <tr>
+                                    <td>국가핵심기술 해외유출</td>
+                                    <td>산업기술보호법 제36조</td>
+                                    <td>징역 15년/벌금 65억원</td>
+                                </tr>
+                                ` : ''}
+                                <tr>
+                                    <td>법인 양벌규정</td>
+                                    <td>-</td>
+                                    <td>행위자 벌금의 3배 (최대 45억원)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.75rem;">2024년 개정으로 공소시효 10년, 징벌적 손해배상 5배 적용</p>
+                    </div>
+                `;
+            }
+
+            // 권고사항
+            resultHTML += `<div class="result-section"><h3>권고사항</h3>`;
+            
+            if (riskLevel === 'high') {
+                resultHTML += `
+                    <div class="result-item danger">
+                        <span class="result-badge badge-danger">긴급</span>
+                        <div class="result-content">
+                            <h4>즉시 전문 변호사 상담 필요</h4>
+                            <p>현재 상황에서 형사 리스크가 높습니다. 증거 보전 및 대응 전략 수립을 위해 전문가 상담을 권장합니다.</p>
+                        </div>
+                    </div>
+                `;
+                if (userType === 'victim' && evidence !== 'forensic') {
+                    resultHTML += `
+                        <div class="result-item warning">
+                            <span class="result-badge badge-warning">권고</span>
+                            <div class="result-content">
+                                <h4>디지털 포렌식 실시</h4>
+                                <p>형사고소를 위한 증거 확보가 필수입니다. 영업비밀보호센터에서 중소기업 대상 포렌식 지원을 제공합니다.</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else if (riskLevel === 'medium') {
+                resultHTML += `
+                    <div class="result-item warning">
+                        <span class="result-badge badge-warning">권고</span>
+                        <div class="result-content">
+                            <h4>6개월 내 관리체계 보완</h4>
+                            <p>비밀표시, 접근권한 설정, 구체적 비밀유지서약서 등 핵심 항목을 우선 개선하시기 바랍니다.</p>
+                        </div>
+                    </div>
+                `;
+            } else {
+                resultHTML += `
+                    <div class="result-item success">
+                        <span class="result-badge badge-success">유지</span>
+                        <div class="result-content">
+                            <h4>현 관리체계 유지 및 연간 점검</h4>
+                            <p>현재 관리 수준을 유지하면서 법령 개정 동향을 모니터링하시기 바랍니다.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 공통 권고
+            if (mark !== 'yes') {
+                resultHTML += `
+                    <div class="result-item warning">
+                        <span class="result-badge badge-warning">개선</span>
+                        <div class="result-content">
+                            <h4>비밀표시 즉시 적용</h4>
+                            <p>모든 영업비밀 문서(전자파일 포함)에 '영업비밀', '대외비', 'Confidential' 등을 표시하십시오.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (nda !== 'specific') {
+                resultHTML += `
+                    <div class="result-item warning">
+                        <span class="result-badge badge-warning">개선</span>
+                        <div class="result-content">
+                            <h4>구체적 비밀유지서약서 징구</h4>
+                            <p>포괄적 서약서만으로는 불충분합니다. 영업비밀을 구체적으로 특정한 서약서를 받으십시오.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            resultHTML += `</div>`;
+
+            // 참고정보
+            resultHTML += `
+                <div class="result-section">
+                    <h3>참고정보</h3>
+                    <div class="info-box">
+                        <h4>영업비밀보호센터 지원 서비스</h4>
+                        <p>특허청 산하 영업비밀보호센터에서는 중소기업 대상 디지털 포렌식 지원, 분쟁조정 서비스, 영업비밀 원본증명 서비스 등을 제공합니다.</p>
+                    </div>
+                    <div class="info-box warning">
+                        <h4>2024년 양형기준 변경 사항</h4>
+                        <p>대법원 양형위원회는 2024년 7월부터 "형사처벌 전력 없음"을 집행유예 주요참작사유에서 제외했습니다. 초범이라도 실형 선고 가능성이 높아졌습니다.</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('resultBody').innerHTML = resultHTML;
+
+            // 결과 화면으로 이동
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('results').classList.add('active');
+            
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                if (dot.dataset.step === '5') {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.add('completed');
+                    dot.classList.remove('active');
+                }
+            });
+
+            document.getElementById('progressFill').style.width = '100%';
+            document.getElementById('progressPercent').textContent = '100%';
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function restartCheck() {
+            document.querySelectorAll('input').forEach(input => {
+                input.checked = false;
+            });
+            document.querySelectorAll('.checkbox-item').forEach(item => {
+                item.classList.remove('checked');
+            });
+            document.querySelectorAll('.user-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            userType = '';
+
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('step1').classList.add('active');
+            
+            document.querySelectorAll('.step-dot').forEach(dot => {
+                dot.classList.remove('active', 'completed');
+                if (dot.dataset.step === '1') {
+                    dot.classList.add('active');
+                }
+            });
+
+            currentStep = 1;
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
